@@ -104,12 +104,13 @@ API **sem `/api`** e sem barra no final (o front acrescenta `/api`). Ela entra n
 precisa de redeploy. O `vercel.json` reescreve todas as rotas para `index.html` — sem isso, dar F5
 em `/obras` retorna 404 na Vercel.
 
-**Como o front está publicado hoje (2026-11-23):** pela CLI da Vercel, no projeto `t-square` da
-conta pessoal do André (`https://t-square-five.vercel.app`), porque o app da Vercel ainda espera a
-aprovação de um dono da organização S06-2026-2 no GitHub. Por isso **não há deploy automático**:
-para publicar uma mudança no front, quem tem acesso ao projeto roda, dentro de `apps/web`,
-`npx vercel --prod`. Quando o app for aprovado, `npx vercel git connect` (também em `apps/web`)
-liga o projeto ao repositório e cada push na `main` passa a publicar sozinho.
+**Como o front está publicado (2026-11-30):** projeto `t-square` na conta pessoal do André na
+Vercel (`https://t-square-five.vercel.app`), ligado ao repositório pelo app da Vercel, aprovado na
+organização S06-2026-2. Cada push na `main` publica sozinho. O **Root Directory** do projeto tem que
+ser `apps/web`: o projeto nasceu pela CLI dentro dessa pasta, e um build a partir da raiz tentaria
+buildar a API junto. Cada PR ganha um deploy de prévia, mas ele não consegue logar: a
+`VITE_API_URL` só está configurada para produção e o `CORS_ORIGIN` da API só aceita o domínio
+principal. Para publicar sem push: `npx vercel --prod` dentro de `apps/web`.
 
 **Primeiro usuário:** o banco de produção nasce vazio e não roda seed (a senha do seed está neste
 repositório). Criar pelo Swagger: `https://<api>/docs` → `POST /api/auth/register`. Enquanto a
