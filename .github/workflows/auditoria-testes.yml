@@ -90,7 +90,9 @@ jobs:
       - name: Comentar o relatório no PR
         if: env.ANTHROPIC_API_KEY != '' && steps.alterados.outputs.quantos != '0'
         run: |
+          MARCA='<!-- auditor-de-testes -->'
           {
+            echo "$MARCA"
             echo "## Auditoria de testes (automática)"
             echo
             echo "> Relatório do \`auditor-de-testes\` sobre os arquivos deste PR. É um parecer para quem"
@@ -99,5 +101,12 @@ jobs:
             echo
             cat relatorio.md
           } > comentario.md
-          # Atualiza o comentario anterior do bot no mesmo PR; se nao houver, cria um.
-          gh pr comment "$PR" --edit-last --body-file comentario.md || gh pr comment "$PR" --body-file comentario.md
+          # Atualiza o comentario anterior DESTE agente (pela marca); se nao houver, cria um. Nao usa
+          # --edit-last: o investigador-de-ci comenta com o mesmo bot e um apagaria o outro.
+          ID=$(gh api "repos/${{ github.repository }}/issues/$PR/comments" --paginate \
+            -q ".[] | select(.body | startswith(\"$MARCA\")) | .id" | tail -n 1)
+          if [ -n "$ID" ]; then
+            gh api -X PATCH "repos/${{ github.repository }}/issues/comments/$ID" -F body=@comentario.md > /dev/null
+          else
+            gh pr comment "$PR" --body-file comentario.md
+          fi
