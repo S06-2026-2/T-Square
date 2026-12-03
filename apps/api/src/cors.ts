@@ -1,4 +1,4 @@
-import { INestApplication } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common'
 
 /**
  * CORS unico da API, usado pelo main.ts e pelo e2e (IDP-09).
